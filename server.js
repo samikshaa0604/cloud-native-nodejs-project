@@ -1,27 +1,22 @@
-const express = require("express");
+const { createApp } = require("./app");
+const taskRepository = require("./taskRepository");
 
-const app = express();
-const PORT = 3000;
+const app = createApp(taskRepository);
+const PORT = Number(process.env.PORT) || 3000;
 
-// Middleware to parse JSON request bodies
-app.use(express.json());
+async function start() {
+  try {
+    await taskRepository.initialize();
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server is listening on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Could not initialize the database:", error.message);
+    process.exitCode = 1;
+    await taskRepository.close();
+  }
+}
 
-// Root endpoint
-app.get("/", (req, res) => {
-  res.json({
-    message: "Cloud-Native Node.js Application",
-    status: "Running",
-  });
-});
+if (require.main === module) start();
 
-// Health check endpoint
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    status: "healthy",
-  });
-});
-
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+module.exports = { app, start };

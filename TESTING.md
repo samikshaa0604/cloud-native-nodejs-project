@@ -1,0 +1,41 @@
+# Tests
+
+## API route tests
+
+These tests use an in-memory repository and do not need PostgreSQL:
+
+```powershell
+npm.cmd test
+```
+
+## PostgreSQL integration test
+
+The integration test uses a separate PostgreSQL 19 Compose service. It binds
+only to `127.0.0.1:5433` and stores test data in temporary storage. It does not
+connect to the Kubernetes database or the normal Compose database.
+
+From the project root, start the test database and wait for it to become healthy:
+
+```powershell
+docker compose --profile integration up -d --wait integration-db
+```
+
+Run the real PostgreSQL API test:
+
+```powershell
+npm.cmd run test:integration
+```
+
+The test creates a task, reads it, updates it, lists it, checks invalid input,
+and deletes the test task. It cleans up if a test step fails. The local `.env`
+provides the test database name, username, and password and is not printed.
+
+Remove the isolated test database container when finished:
+
+```powershell
+docker compose --profile integration rm --stop --force integration-db
+```
+
+This test service has no persistent volume. Removing the container discards its
+temporary database files and leaves the app, Kubernetes namespace, and their
+data unchanged.

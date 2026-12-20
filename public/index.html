@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="/app/styles.css" />
+    <script src="/app/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/app" aria-label="Task Manager home">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>Task Manager</span>
+      </a>
+      <span class="connection-state"><span class="status-dot" aria-hidden="true"></span> Local workspace</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <div class="intro-row">
+          <div>
+            <h1 id="page-title">Make room for what matters.</h1>
+            <p class="intro-copy">Keep your tasks clear, current, and moving forward.</p>
+          </div>
+          <div class="task-summary" aria-live="polite">
+            <span id="task-count" class="summary-number">—</span>
+            <span class="summary-label">tasks</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel create-panel" aria-labelledby="create-heading">
+          <div class="panel-heading">
+            <span class="heading-icon" aria-hidden="true">＋</span>
+            <div>
+              <h2 id="create-heading">Add a task</h2>
+              <p>Capture the next thing you want to get done.</p>
+            </div>
+          </div>
+          <form id="create-form" class="task-form">
+            <label for="new-title">Task name</label>
+            <input id="new-title" name="title" type="text" maxlength="200" placeholder="e.g. Plan the project review" required />
+            <label for="new-description">Details <span class="optional-label">Optional</span></label>
+            <textarea id="new-description" name="description" rows="4" placeholder="Add a note or a few details"></textarea>
+            <button class="button button-primary" type="submit">
+              <span aria-hidden="true">＋</span> Add task
+            </button>
+          </form>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="list-heading">
+          <div class="list-heading-row">
+            <div>
+              <p class="eyebrow">YOUR LIST</p>
+              <h2 id="list-heading">Tasks</h2>
+            </div>
+            <button id="refresh-button" class="button button-quiet" type="button" aria-label="Refresh tasks">
+              <span aria-hidden="true">↻</span> Refresh
+            </button>
+          </div>
+          <div class="filter-tabs" role="group" aria-label="Filter tasks">
+            <button class="filter-button is-selected" type="button" data-filter="all" aria-pressed="true">
+              All <span class="filter-count" data-count="all">0</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="active" aria-pressed="false">
+              Active <span class="filter-count" data-count="active">0</span>
+            </button>
+            <button class="filter-button" type="button" data-filter="completed" aria-pressed="false">
+              Completed <span class="filter-count" data-count="completed">0</span>
+            </button>
+          </div>
+          <p id="notice" class="notice" role="status" aria-live="polite"></p>
+          <p id="empty-state" class="empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true">✦</span>
+            <strong id="empty-title">Your list is clear.</strong>
+            <span id="empty-copy">Add a task whenever something comes to mind.</span>
+          </p>
+          <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="edit-dialog" class="edit-dialog" aria-labelledby="edit-heading">
+      <form id="edit-form" class="task-form">
+        <div class="panel-heading dialog-heading">
+          <span class="heading-icon" aria-hidden="true">✎</span>
+          <div>
+            <h2 id="edit-heading">Edit task</h2>
+            <p>Update the details and save your changes.</p>
+          </div>
+        </div>
+        <label for="edit-title">Task name</label>
+        <input id="edit-title" name="title" type="text" maxlength="200" required />
+        <label for="edit-description">Details <span class="optional-label">Optional</span></label>
+        <textarea id="edit-description" name="description" rows="4"></textarea>
+        <div class="dialog-actions">
+          <button id="cancel-edit" class="button button-quiet" type="button">Cancel</button>
+          <button class="button button-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

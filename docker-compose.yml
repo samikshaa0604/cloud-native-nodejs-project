@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: ${PGDATABASE:?Copy .env.example to .env and set PGDATABASE}
+      POSTGRES_USER: ${PGUSER:?Copy .env.example to .env and set PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Copy .env.example to .env and set a local PGPASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - app-network
+
+  app:
+    image: cloud-native-nodejs-project-app:frontend-v2
+    build:
+      context: .
+    init: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${PGDATABASE:?Copy .env.example to .env and set PGDATABASE}
+      PGUSER: ${PGUSER:?Copy .env.example to .env and set PGUSER}
+      PGPASSWORD: ${PGPASSWORD:?Copy .env.example to .env and set a local PGPASSWORD}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app-network
+
+  integration-db:
+    image: postgres:19
+    profiles:
+      - integration
+    environment:
+      POSTGRES_DB: ${PGTESTDATABASE:-cloud_native_app_test}
+      POSTGRES_USER: ${PGUSER:?Set PGUSER in .env}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?Set PGPASSWORD in .env}
+    ports:
+      - "127.0.0.1:${PGTESTPORT:-5433}:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
