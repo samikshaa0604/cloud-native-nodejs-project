@@ -14,10 +14,34 @@
         <span class="brand-mark" aria-hidden="true">T</span>
         <span>Task Manager</span>
       </a>
-      <span class="connection-state"><span class="status-dot" aria-hidden="true"></span> Local workspace</span>
+      <div class="account-controls">
+        <span id="account-email" class="connection-state" hidden></span>
+        <button id="logout-button" class="button button-quiet" type="button" hidden>Sign out</button>
+        <span id="account-badge" class="connection-state"><span class="status-dot" aria-hidden="true"></span> Private account</span>
+      </div>
     </header>
 
     <main class="page-shell">
+      <section id="auth-panel" class="panel auth-panel" aria-labelledby="auth-title" hidden>
+        <p class="eyebrow">PRIVATE WORKSPACE</p>
+        <h1 id="auth-title">Your tasks, yours alone.</h1>
+        <p class="intro-copy">Sign in to see your private task list, or create an account to get started.</p>
+        <div class="auth-tabs" role="group" aria-label="Account action">
+          <button id="show-login" class="filter-button" type="button" aria-pressed="false">Sign in</button>
+          <button id="show-register" class="filter-button is-selected" type="button" aria-pressed="true">Create account</button>
+        </div>
+        <form id="auth-form" class="task-form auth-form">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+          <p id="password-help" class="field-help">Use at least 12 characters.</p>
+          <button id="auth-submit" class="button button-primary" type="submit">Create account</button>
+          <p id="auth-notice" class="notice" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div id="workspace" hidden>
       <section class="intro" aria-labelledby="page-title">
         <p class="eyebrow">YOUR WORKSPACE</p>
         <div class="intro-row">
@@ -81,6 +105,7 @@
           </p>
           <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
         </section>
+      </div>
       </div>
     </main>
 

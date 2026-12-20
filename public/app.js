@@ -1,4 +1,18 @@
 const taskEndpoint = "/api/tasks";
+const authEndpoint = "/api/auth";
+const authPanel = document.querySelector("#auth-panel");
+const workspace = document.querySelector("#workspace");
+const authForm = document.querySelector("#auth-form");
+const authEmail = document.querySelector("#auth-email");
+const authPassword = document.querySelector("#auth-password");
+const authSubmit = document.querySelector("#auth-submit");
+const authNotice = document.querySelector("#auth-notice");
+const passwordHelp = document.querySelector("#password-help");
+const accountEmail = document.querySelector("#account-email");
+const accountBadge = document.querySelector("#account-badge");
+const logoutButton = document.querySelector("#logout-button");
+const showLoginButton = document.querySelector("#show-login");
+const showRegisterButton = document.querySelector("#show-register");
 const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const emptyState = document.querySelector("#empty-state");
@@ -13,6 +27,7 @@ const emptyCopy = document.querySelector("#empty-copy");
 let currentTasks = [];
 let editingTask = null;
 let activeFilter = "all";
+let authMode = "register";
 
 async function request(url, options = {}) {
   const response = await fetch(url, options);
@@ -24,10 +39,51 @@ async function request(url, options = {}) {
     } catch {
       // Keep the status-based message for non-JSON responses.
     }
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
   if (response.status === 204) return null;
   return response.json();
+}
+
+function setAuthNotice(message = "", isError = false) {
+  authNotice.textContent = message;
+  authNotice.classList.toggle("is-error", isError);
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === "register";
+  document.querySelector("#auth-title").textContent = registering ? "Your tasks, yours alone." : "Welcome back.";
+  authSubmit.textContent = registering ? "Create account" : "Sign in";
+  authPassword.autocomplete = registering ? "new-password" : "current-password";
+  authPassword.minLength = registering ? 12 : 1;
+  passwordHelp.hidden = !registering;
+  showRegisterButton.classList.toggle("is-selected", registering);
+  showRegisterButton.setAttribute("aria-pressed", String(registering));
+  showLoginButton.classList.toggle("is-selected", !registering);
+  showLoginButton.setAttribute("aria-pressed", String(!registering));
+  setAuthNotice();
+}
+
+function showAuth(message = "", isError = false) {
+  workspace.hidden = true;
+  authPanel.hidden = false;
+  accountEmail.hidden = true;
+  logoutButton.hidden = true;
+  accountBadge.hidden = false;
+  setAuthNotice(message, isError);
+  authEmail.focus();
+}
+
+function showWorkspace(user) {
+  authPanel.hidden = true;
+  workspace.hidden = false;
+  accountEmail.textContent = user.email;
+  accountEmail.hidden = false;
+  logoutButton.hidden = false;
+  accountBadge.hidden = true;
 }
 
 function setNotice(message = "", isError = false) {
@@ -117,6 +173,11 @@ async function loadTasks() {
     setNotice();
     return true;
   } catch (error) {
+    if (error.status === 401) {
+      currentTasks = [];
+      showAuth("Your session ended. Sign in again to open your private tasks.", true);
+      return false;
+    }
     setNotice(error.message, true);
     return false;
   }
@@ -229,4 +290,58 @@ for (const button of filterButtons) {
   });
 }
 
-loadTasks();
+showLoginButton.addEventListener("click", () => setAuthMode("login"));
+showRegisterButton.addEventListener("click", () => setAuthMode("register"));
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setAuthNotice();
+  authSubmit.disabled = true;
+  try {
+    const result = await request(`${authEndpoint}/${authMode}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: authEmail.value, password: authPassword.value }),
+    });
+    authPassword.value = "";
+    showWorkspace(result.user);
+    await loadTasks();
+  } catch (error) {
+    setAuthNotice(error.message, true);
+  } finally {
+    authSubmit.disabled = false;
+  }
+});
+
+logoutButton.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+  try {
+    await request(`${authEndpoint}/logout`, { method: "POST" });
+    currentTasks = [];
+    renderTasks();
+    authForm.reset();
+    setAuthMode("login");
+    showAuth("You’re signed out.");
+  } catch (error) {
+    setAuthNotice(error.message, true);
+  } finally {
+    logoutButton.disabled = false;
+  }
+});
+
+async function initialize() {
+  try {
+    const result = await request(`${authEndpoint}/me`);
+    if (!result.user) {
+      showAuth();
+      return;
+    }
+    showWorkspace(result.user);
+    await loadTasks();
+  } catch (error) {
+    showAuth(error.message, true);
+  }
+}
+
+setAuthMode("register");
+initialize();

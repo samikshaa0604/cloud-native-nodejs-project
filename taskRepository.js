@@ -16,45 +16,46 @@ async function initialize() {
   await pool.query(schema);
 }
 
-async function list() {
+async function list(userId) {
   const result = await pool.query(
-    "SELECT id, title, description, completed, created_at, updated_at FROM tasks ORDER BY id"
+    "SELECT id, title, description, completed, created_at, updated_at FROM tasks WHERE user_id = $1 ORDER BY id",
+    [userId]
   );
   return result.rows;
 }
 
-async function get(id) {
+async function get(id, userId) {
   const result = await pool.query(
-    "SELECT id, title, description, completed, created_at, updated_at FROM tasks WHERE id = $1",
-    [id]
+    "SELECT id, title, description, completed, created_at, updated_at FROM tasks WHERE id = $1 AND user_id = $2",
+    [id, userId]
   );
   return result.rows[0] || null;
 }
 
-async function create(task) {
+async function create(task, userId) {
   const result = await pool.query(
-    `INSERT INTO tasks (title, description, completed)
-     VALUES ($1, $2, $3)
+    `INSERT INTO tasks (title, description, completed, user_id)
+     VALUES ($1, $2, $3, $4)
      RETURNING id, title, description, completed, created_at, updated_at`,
-    [task.title, task.description, task.completed]
+    [task.title, task.description, task.completed, userId]
   );
   return result.rows[0];
 }
 
-async function update(id, task) {
+async function update(id, task, userId) {
   const result = await pool.query(
     `UPDATE tasks
      SET title = $1, description = $2, completed = $3, updated_at = NOW()
-     WHERE id = $4
+     WHERE id = $4 AND user_id = $5
      RETURNING id, title, description, completed, created_at, updated_at`,
-    [task.title, task.description, task.completed, id]
+    [task.title, task.description, task.completed, id, userId]
   );
   return result.rows[0] || null;
 }
 
-async function remove(id) {
-  const result = await pool.query("DELETE FROM tasks WHERE id = $1", [id]);
+async function remove(id, userId) {
+  const result = await pool.query("DELETE FROM tasks WHERE id = $1 AND user_id = $2", [id, userId]);
   return result.rowCount > 0;
 }
 
-module.exports = { initialize, list, get, create, update, remove, close: () => pool.end() };
+module.exports = { initialize, list, get, create, update, remove, pool, close: () => pool.end() };
