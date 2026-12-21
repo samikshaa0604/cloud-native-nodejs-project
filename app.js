@@ -112,10 +112,10 @@ function limitAuthAttempts(req, res, next) {
   return next();
 }
 
-async function issueSession(req, res, userId) {
+async function issueSession(req, res, userId, accounts = authRepository) {
   const id = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE);
-  await authRepository.createSession(id, userId, expiresAt);
+  await accounts.createSession(id, userId, expiresAt);
   res.setHeader("Set-Cookie", sessionCookie(sealSession(id), Math.floor(SESSION_MAX_AGE / 1000)));
 }
 
@@ -154,7 +154,7 @@ function parseId(value) {
   return Number.isSafeInteger(id) ? id : null;
 }
 
-function createApp(repository = taskRepository) {
+function createApp(repository = taskRepository, accounts = authRepository) {
   const app = express();
   app.set("trust proxy", 1);
   app.use(express.json({ limit: "100kb" }));
@@ -162,7 +162,7 @@ function createApp(repository = taskRepository) {
     const sessionId = openSession(readCookie(req, SESSION_COOKIE));
     if (!sessionId) return next();
     try {
-      req.user = await authRepository.findSession(sessionId);
+      req.user = await accounts.findSession(sessionId);
       req.authSessionId = req.user ? sessionId : null;
       return next();
     } catch (error) {
@@ -195,8 +195,8 @@ function createApp(repository = taskRepository) {
     try {
       const email = normalizeEmail(req.body.email);
       const passwordHash = await hashPassword(req.body.password);
-      const user = await authRepository.create(email, passwordHash);
-      await issueSession(req, res, user.id);
+      const user = await accounts.create(email, passwordHash);
+      await issueSession(req, res, user.id, accounts);
       return res.status(201).json({ user: { id: user.id, email: user.email } });
     } catch (error) {
       if (error.code === "23505") return res.status(409).json({ error: "An account with that email already exists." });
@@ -208,10 +208,10 @@ function createApp(repository = taskRepository) {
     const validationError = validateCredentials(req.body);
     if (validationError) return res.status(400).json({ error: validationError });
     try {
-      const user = await authRepository.findByEmail(normalizeEmail(req.body.email));
+      const user = await accounts.findByEmail(normalizeEmail(req.body.email));
       const valid = user && await verifyPassword(req.body.password, user.password_hash);
       if (!valid) return res.status(401).json({ error: "Email or password is incorrect." });
-      await issueSession(req, res, user.id);
+      await issueSession(req, res, user.id, accounts);
       return res.json({ user: { id: user.id, email: user.email } });
     } catch (error) {
       next(error);
@@ -220,7 +220,7 @@ function createApp(repository = taskRepository) {
 
   app.post("/api/auth/logout", async (req, res, next) => {
     try {
-      if (req.authSessionId) await authRepository.removeSession(req.authSessionId);
+      if (req.authSessionId) await accounts.removeSession(req.authSessionId);
       res.setHeader("Set-Cookie", sessionCookie("", 0));
       return res.status(204).end();
     } catch (error) {
