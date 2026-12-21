@@ -36,3 +36,19 @@ uptime guarantee. This setup is suitable for a public learning demo, not for
 important or production data. Account passwords are hashed, and tasks are
 scoped to their owner. Email verification and password recovery are not
 implemented yet.
+
+## Current public deployment
+
+The public demo is available at <https://cloud-native-task-app.onrender.com>.
+The Render service runs the Node.js app and uses Neon for PostgreSQL. It does
+not run on the local Docker Compose or Kubernetes deployment. Render's free
+service can sleep while inactive, so its first request after idling may be
+delayed.
+
+GitHub Actions checks tests and builds the Docker image. Render deployment
+automation is optional and disabled by default. To enable it, create a Render
+deploy hook, add its URL as the GitHub Actions repository secret
+`RENDER_DEPLOY_HOOK_URL`, and set the repository variable
+`RENDER_DEPLOY_ENABLED` to `true`. The workflow then triggers a deployment only
+after CI passes on a push to `main`. Keep the hook URL secret; never add it to
+this file or commit history.
