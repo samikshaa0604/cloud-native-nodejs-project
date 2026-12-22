@@ -83,6 +83,8 @@ removed.
 For PostgreSQL integration-test instructions, see [TESTING.md](TESTING.md).
 For the local Kubernetes cluster, see [k8s/README.md](k8s/README.md).
 For the hosted deployment and its limits, see [DEPLOYMENT.md](DEPLOYMENT.md).
+For a detailed explanation of the full stack and how the pieces work together,
+see [PROJECT_GUIDE.md](PROJECT_GUIDE.md).
 
 ## Keep secrets out of Git
 

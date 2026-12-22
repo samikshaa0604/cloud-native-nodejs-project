@@ -65,6 +65,11 @@ spec:
                 secretKeyRef:
                   name: task-db-credentials
                   key: PGPASSWORD
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: task-db-credentials
+                  key: SESSION_SECRET
           resources:
             requests:
               cpu: 50m

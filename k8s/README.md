@@ -8,6 +8,9 @@ persistent volume claim.
 
 From the project root, create the namespace and a Kubernetes Secret from the
 local `.env` file. The `.env` file is ignored by Git and must not be committed.
+It must contain `PGDATABASE`, `PGUSER`, `PGPASSWORD`, and a random
+`SESSION_SECRET` at least 32 bytes long. The secret supplies both database
+credentials and the session-signing key to the app container.
 
 ```powershell
 kubectl apply -f k8s/namespace.yaml
@@ -30,8 +33,9 @@ kubectl port-forward --namespace task-management service/task-api 3000:3000
 ```
 
 With port forwarding running, browse to `http://localhost:3000/health` and
-`http://localhost:3000/api/tasks`. Press Ctrl+C in the port-forward terminal to
-stop forwarding.
+`http://localhost:3000/app`. Task API routes require a signed-in session; use
+the app to create an account and call them. Press Ctrl+C in the port-forward
+terminal to stop forwarding.
 
 The PostgreSQL data is stored in a PersistentVolumeClaim. Deleting the app pod
 does not delete the database data. Deleting the `task-management` namespace
