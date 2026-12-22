@@ -139,9 +139,9 @@ To make a local session secret in PowerShell, run this in the project folder:
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
 
-Put the result in the local `.env` as `SESSION_SECRET=...`. The `.env` file in
-this workspace currently needs that local value before Compose or the updated
-Kubernetes app can run in production mode. Keep the generated value out of Git.
+Put the result in the local `.env` as `SESSION_SECRET=...`. Compose and the
+Kubernetes app need a real local value, rather than the placeholder, when
+running in production mode. Keep the generated value out of Git.
 
 ## 8. Run the app locally with Node.js
 
